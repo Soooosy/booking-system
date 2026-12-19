@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FlashDrop — Flash-Sale Engine</title>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">⚡</span>
+      <h1>FlashDrop</h1>
+      <span class="tagline">high-concurrency booking engine</span>
+    </div>
+    <ul class="health" id="health">
+      <li data-component="db"><span class="dot"></span>PostgreSQL</li>
+      <li data-component="redis"><span class="dot"></span>Redis</li>
+      <li data-component="kafka"><span class="dot"></span>Kafka</li>
+    </ul>
+  </header>
+
+  <main class="layout">
+    <section class="panel controls">
+      <h2>Control panel</h2>
+      <p class="placeholder">Concurrent users, quantity, payment delay and locking strategy go here (phase 3).</p>
+    </section>
+
+    <section class="panel seats">
+      <h2>Seat map</h2>
+      <p class="placeholder">Live seat grid arrives in phase 1.</p>
+    </section>
+
+    <section class="panel telemetry">
+      <h2>Telemetry</h2>
+      <div class="stats">
+        <div class="stat"><span class="label">Requests/sec</span><span class="value">—</span></div>
+        <div class="stat"><span class="label">Avg latency</span><span class="value">—</span></div>
+        <div class="stat"><span class="label">Oversold</span><span class="value">—</span></div>
+        <div class="stat"><span class="label">Kafka lag</span><span class="value">—</span></div>
+        <div class="stat"><span class="label">Active threads</span><span class="value">—</span></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
