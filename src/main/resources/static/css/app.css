@@ -65,7 +65,10 @@ body {
 .field-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
 .field-group label { font-size: 12px; color: var(--muted); }
 .inline { display: flex; gap: 8px; }
-input[type="number"] {
+.field-group h3 { margin: 8px 0 0; font-size: 13px; }
+.field-group select { width: 100%; }
+.stat .value.bad { color: var(--down); }
+input[type="number"], select {
   width: 90px;
   padding: 6px 8px;
   background: var(--bg);
@@ -133,7 +136,7 @@ button:disabled { opacity: .5; cursor: progress; }
 .swatch.booked { background: var(--up); }
 .swatch.double { background: var(--down); }
 
-.stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 12px; }
 .stat { display: flex; flex-direction: column; gap: 4px; }
 .stat .label { font-size: 12px; color: var(--muted); }
 .stat .value { font-size: 26px; font-variant-numeric: tabular-nums; }

@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,7 +21,10 @@ public class EventService {
     private final EventRepository events;
     private final BookingRepository bookings;
 
-    public EventService(EventRepository events, BookingRepository bookings) {
+    private final ApplicationEventPublisher publisher;
+
+    public EventService(EventRepository events, BookingRepository bookings, ApplicationEventPublisher publisher) {
+        this.publisher = publisher;
         this.events = events;
         this.bookings = bookings;
     }
@@ -51,8 +55,10 @@ public class EventService {
     @Transactional
     public EventSummary reset(Long eventId, int capacity) {
         Event event = find(eventId);
+        events.bumpVersion(eventId);
         bookings.deleteByEventId(eventId);
         event.reset(capacity);
+        publisher.publishEvent(new EventReset(eventId));
         return toSummary(event);
     }
 

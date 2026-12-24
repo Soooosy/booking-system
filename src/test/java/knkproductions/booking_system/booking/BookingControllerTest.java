@@ -20,7 +20,7 @@ import knkproductions.booking_system.TestcontainersConfiguration;
 import knkproductions.booking_system.event.EventRepository;
 import knkproductions.booking_system.event.EventService;
 
-@SpringBootTest(properties = "booking.no-lock.gap=200ms")
+@SpringBootTest(properties = "booking.gap=200ms")
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
 class BookingControllerTest {
@@ -72,7 +72,7 @@ class BookingControllerTest {
                 .hasStatus(HttpStatus.CONFLICT)
                 .bodyJson()
                 .isLenientlyEqualTo("""
-                        {"detail": "Sold out: 3 seat(s) left"}
+                        {"detail": "Not enough seats: 3 left"}
                         """);
 
         assertThat(eventService.getSummary(eventId).sold()).isZero();
@@ -81,7 +81,21 @@ class BookingControllerTest {
     @Test
     void rejectsInvalidQuantityAndMissingStrategies() {
         assertThat(buy(0, "NONE")).hasStatus(HttpStatus.BAD_REQUEST);
-        assertThat(buy(1, "REDIS")).hasStatus(HttpStatus.BAD_REQUEST);
+        assertThat(buy(1, "UNKNOWN")).hasStatus(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    void redisSkipsSeatsAlreadyTakenByAnotherStrategy() {
+        assertThat(buy(1, "REDIS")).bodyJson().isLenientlyEqualTo("""
+                {"seats": [1]}
+                """);
+        assertThat(buy(1, "PESSIMISTIC")).bodyJson().isLenientlyEqualTo("""
+                {"seats": [2]}
+                """);
+        assertThat(buy(1, "REDIS")).bodyJson().isLenientlyEqualTo("""
+                {"seats": [3]}
+                """);
+        assertThat(buy(1, "REDIS")).hasStatus(HttpStatus.CONFLICT);
     }
 
     @Test
