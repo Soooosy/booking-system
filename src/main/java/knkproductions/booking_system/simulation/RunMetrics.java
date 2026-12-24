@@ -1,0 +1,67 @@
+package knkproductions.booking_system.simulation;
+
+import java.util.Queue;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.LongAdder;
+
+class RunMetrics {
+
+    private final int users;
+    private final LongAdder booked = new LongAdder();
+    private final LongAdder rejected = new LongAdder();
+    private final LongAdder failed = new LongAdder();
+    private final AtomicInteger inFlight = new AtomicInteger();
+    private final Queue<Long> latencies = new ConcurrentLinkedQueue<>();
+
+    private volatile long startedAt = System.nanoTime();
+    private volatile long finishedAt;
+    private volatile boolean running = true;
+
+    RunMetrics(int users) {
+        this.users = users;
+    }
+
+    void begin() {
+        startedAt = System.nanoTime();
+    }
+
+    void requestStarted() {
+        inFlight.incrementAndGet();
+    }
+
+    void requestFinished(int status, long nanos) {
+        inFlight.decrementAndGet();
+        latencies.add(nanos);
+        switch (status) {
+            case 201 -> booked.increment();
+            case 409 -> rejected.increment();
+            default -> failed.increment();
+        }
+    }
+
+    void finish() {
+        finishedAt = System.nanoTime();
+        running = false;
+    }
+
+    boolean isRunning() {
+        return running;
+    }
+
+    SimulationStatus snapshot() {
+        boolean stillRunning = running;
+        long elapsed = (stillRunning ? System.nanoTime() : finishedAt) - startedAt;
+        long[] sorted = latencies.stream().mapToLong(Long::longValue).sorted().toArray();
+        long total = 0;
+        for (long latency : sorted) {
+            total += latency;
+        }
+        int count = sorted.length;
+        long average = count == 0 ? 0 : total / count / 1_000_000;
+        long p95 = count == 0 ? 0 : sorted[(int) Math.ceil(count * 0.95) - 1] / 1_000_000;
+        long perSecond = elapsed <= 0 ? 0 : Math.round(count * 1_000_000_000.0 / elapsed);
+        return new SimulationStatus(stillRunning, users, count, booked.sum(), rejected.sum(), failed.sum(),
+                inFlight.get(), perSecond, average, p95);
+    }
+}

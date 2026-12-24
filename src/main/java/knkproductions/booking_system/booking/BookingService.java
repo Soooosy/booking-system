@@ -19,6 +19,10 @@ public class BookingService {
                 .collect(Collectors.toMap(LockingStrategy::type, Function.identity()));
     }
 
+    public boolean supports(StrategyType type) {
+        return strategies.containsKey(type);
+    }
+
     public BookingResponse book(BookingRequest request) {
         LockingStrategy strategy = strategies.get(request.strategy());
         if (strategy == null) {

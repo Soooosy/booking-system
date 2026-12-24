@@ -39,7 +39,21 @@
         </div>
         <p class="message" id="buy-message" hidden></p>
       </form>
-      <p class="placeholder">Concurrent users, payment delay and locking strategy go here (phase 3).</p>
+      <form id="simulation-form" class="field-group">
+        <h3>Stress test</h3>
+        <label for="users">Concurrent users</label>
+        <input id="users" type="number" min="1" max="2000" value="500" required>
+        <label for="sim-qty">Tickets each</label>
+        <input id="sim-qty" type="number" min="1" max="10" value="1" required>
+        <label for="spread">Arrive over (seconds)</label>
+        <input id="spread" type="number" min="0" max="30" value="5" required>
+        <label for="strategy">Locking strategy</label>
+        <select id="strategy">
+          <option value="NONE">No locking</option>
+        </select>
+        <button type="submit">Run simulation</button>
+        <p class="message" id="simulation-message" hidden></p>
+      </form>
     </section>
 
     <section class="panel seats">
@@ -63,11 +77,15 @@
     <section class="panel telemetry">
       <h2>Telemetry</h2>
       <div class="stats">
-        <div class="stat"><span class="label">Requests/sec</span><span class="value">—</span></div>
-        <div class="stat"><span class="label">Avg latency</span><span class="value">—</span></div>
-        <div class="stat"><span class="label">Oversold</span><span class="value">—</span></div>
-        <div class="stat"><span class="label">Kafka lag</span><span class="value">—</span></div>
-        <div class="stat"><span class="label">Active threads</span><span class="value">—</span></div>
+        <div class="stat"><span class="label">Requests/sec</span><span class="value" id="stat-rps">—</span></div>
+        <div class="stat"><span class="label">Avg latency</span><span class="value" id="stat-avg">—</span></div>
+        <div class="stat"><span class="label">p95 latency</span><span class="value" id="stat-p95">—</span></div>
+        <div class="stat"><span class="label">In flight</span><span class="value" id="stat-in-flight">—</span></div>
+        <div class="stat"><span class="label">Booked</span><span class="value" id="stat-booked">—</span></div>
+        <div class="stat"><span class="label">Sold out</span><span class="value" id="stat-rejected">—</span></div>
+        <div class="stat"><span class="label">Failed</span><span class="value" id="stat-failed">—</span></div>
+        <div class="stat"><span class="label">Oversold</span><span class="value" id="stat-oversold">—</span></div>
+        <div class="stat"><span class="label">Kafka lag</span><span class="value" id="stat-lag">—</span></div>
       </div>
     </section>
   </main>
