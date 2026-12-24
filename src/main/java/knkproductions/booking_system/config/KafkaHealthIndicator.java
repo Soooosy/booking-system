@@ -14,10 +14,6 @@ import org.springframework.boot.health.contributor.Health;
 import org.springframework.kafka.core.KafkaAdmin;
 import org.springframework.stereotype.Component;
 
-/**
- * Spring Boot has no built-in Kafka health indicator, so this one asks the cluster
- * to describe itself. Shows up as "kafka" under /actuator/health.
- */
 @Component
 public class KafkaHealthIndicator extends AbstractHealthIndicator implements DisposableBean {
 
