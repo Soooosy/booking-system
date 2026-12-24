@@ -85,6 +85,8 @@ button {
 }
 button:hover { border-color: var(--muted); }
 button:disabled { opacity: .5; cursor: progress; }
+.message { margin: 0; color: var(--up); font-size: 12px; }
+.message.error { color: var(--down); }
 .error { margin: 0; color: var(--down); font-size: 12px; }
 
 .seats-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 14px; }
