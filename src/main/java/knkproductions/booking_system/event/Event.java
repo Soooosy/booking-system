@@ -38,6 +38,10 @@ public class Event {
         this.available = capacity;
     }
 
+    public void take(int qty) {
+        this.available -= qty;
+    }
+
     public Long getId() {
         return id;
     }

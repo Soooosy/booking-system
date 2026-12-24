@@ -88,10 +88,37 @@ async function onReset(e) {
   }
 }
 
+async function onBuy(e) {
+  e.preventDefault();
+  const button = e.target.querySelector('button');
+  const message = document.getElementById('buy-message');
+  const qty = Number(document.getElementById('qty').value);
+  button.disabled = true;
+  message.hidden = true;
+  try {
+    const { seats } = await api('/api/bookings', {
+      method: 'POST',
+      body: JSON.stringify({ eventId, qty, strategy: 'NONE' }),
+    });
+    message.textContent = `Booked seat ${seats.join(', ')}`;
+    message.classList.remove('error');
+  } catch (err) {
+    message.textContent = err.message;
+    message.classList.add('error');
+  }
+  message.hidden = false;
+  try {
+    await loadEvent();
+  } finally {
+    button.disabled = false;
+  }
+}
+
 async function init() {
   refreshHealth();
   setInterval(refreshHealth, HEALTH_INTERVAL_MS);
   document.getElementById('reset-form').addEventListener('submit', onReset);
+  document.getElementById('buy-form').addEventListener('submit', onBuy);
 
   const events = await api('/api/events');
   if (events.length === 0) {
