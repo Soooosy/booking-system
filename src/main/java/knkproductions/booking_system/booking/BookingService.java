@@ -5,12 +5,16 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class BookingService {
+
+    private static final Logger log = LoggerFactory.getLogger(BookingService.class);
 
     private final Map<StrategyType, LockingStrategy> strategies;
 
@@ -42,6 +46,7 @@ public class BookingService {
         if (strategy.type() != StrategyType.REDIS) {
             stock.forget(request.eventId());
         }
+        log.debug("Booked seats {} of event {} using {}", seats, request.eventId(), strategy.type());
         return new BookingResponse(seats);
     }
 }
