@@ -1,0 +1,1 @@
+do not write comments when generating code

@@ -1,15 +1,14 @@
-// Infrastructure status: polls Spring Actuator and colours the DB / Redis / Kafka dots.
-// (Health is the one thing we poll; live booking data will come over SSE.)
 const HEALTH_INTERVAL_MS = 5000;
+const SEAT_CLASS = { FREE: 'free', BOOKED: 'booked', DOUBLE_BOOKED: 'double' };
+
+let eventId = null;
 
 async function refreshHealth() {
   let components = {};
   try {
-    // Actuator answers 503 when anything is DOWN, but the body still has the details.
     const res = await fetch('/actuator/health');
     components = (await res.json()).components ?? {};
   } catch {
-    // App itself unreachable: every dependency shows as down.
   }
   document.querySelectorAll('#health li').forEach(li => {
     const status = components[li.dataset.component]?.status;
@@ -19,5 +18,87 @@ async function refreshHealth() {
   });
 }
 
-refreshHealth();
-setInterval(refreshHealth, HEALTH_INTERVAL_MS);
+async function api(path, options = {}) {
+  const res = await fetch(path, {
+    ...options,
+    headers: { 'Content-Type': 'application/json', ...options.headers },
+  });
+  const body = await res.json().catch(() => null);
+  if (!res.ok) {
+    throw new Error(body?.detail ?? body?.message ?? `${res.status} ${res.statusText}`);
+  }
+  return body;
+}
+
+function renderSummary(summary) {
+  document.getElementById('event-name').textContent = summary.name;
+  document.getElementById('sum-capacity').textContent = summary.capacity;
+  document.getElementById('sum-available').textContent = summary.available;
+  document.getElementById('sum-sold').textContent = summary.sold;
+  const oversold = document.getElementById('sum-oversold');
+  oversold.textContent = summary.oversold;
+  oversold.classList.toggle('bad', summary.oversold > 0);
+  document.getElementById('capacity').value = summary.capacity;
+}
+
+function renderSeats(seats) {
+  const grid = document.getElementById('seat-grid');
+  grid.replaceChildren(...seats.map(seat => {
+    const el = document.createElement('div');
+    el.className = `seat ${SEAT_CLASS[seat.status]}`;
+    el.textContent = seat.number;
+    el.title = `Seat ${seat.number}: ${seat.bookings} booking(s)`;
+    if (seat.bookings > 1) {
+      const badge = document.createElement('span');
+      badge.className = 'badge';
+      badge.textContent = `×${seat.bookings}`;
+      el.append(badge);
+    }
+    return el;
+  }));
+}
+
+async function loadEvent() {
+  const [summary, seats] = await Promise.all([
+    api(`/api/events/${eventId}`),
+    api(`/api/events/${eventId}/seats`),
+  ]);
+  renderSummary(summary);
+  renderSeats(seats);
+}
+
+async function onReset(e) {
+  e.preventDefault();
+  const button = e.target.querySelector('button');
+  const error = document.getElementById('reset-error');
+  const capacity = Number(document.getElementById('capacity').value);
+  button.disabled = true;
+  error.hidden = true;
+  try {
+    await api(`/api/events/${eventId}/reset`, {
+      method: 'POST',
+      body: JSON.stringify({ capacity }),
+    });
+    await loadEvent();
+  } catch (err) {
+    error.textContent = err.message;
+    error.hidden = false;
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function init() {
+  refreshHealth();
+  setInterval(refreshHealth, HEALTH_INTERVAL_MS);
+  document.getElementById('reset-form').addEventListener('submit', onReset);
+
+  const events = await api('/api/events');
+  if (events.length === 0) {
+    return;
+  }
+  eventId = events[0].id;
+  await loadEvent();
+}
+
+init();

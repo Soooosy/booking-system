@@ -23,12 +23,33 @@
   <main class="layout">
     <section class="panel controls">
       <h2>Control panel</h2>
+      <form id="reset-form" class="field-group">
+        <label for="capacity">Seats</label>
+        <div class="inline">
+          <input id="capacity" name="capacity" type="number" min="1" max="1000" value="50" required>
+          <button type="submit">Reset event</button>
+        </div>
+        <p class="error" id="reset-error" hidden></p>
+      </form>
       <p class="placeholder">Concurrent users, quantity, payment delay and locking strategy go here (phase 3).</p>
     </section>
 
     <section class="panel seats">
-      <h2>Seat map</h2>
-      <p class="placeholder">Live seat grid arrives in phase 1.</p>
+      <div class="seats-header">
+        <h2>Seat map <span class="event-name" id="event-name"></span></h2>
+        <dl class="summary">
+          <div><dt>Capacity</dt><dd id="sum-capacity">—</dd></div>
+          <div><dt>Available</dt><dd id="sum-available">—</dd></div>
+          <div><dt>Sold</dt><dd id="sum-sold">—</dd></div>
+          <div><dt>Oversold</dt><dd id="sum-oversold">—</dd></div>
+        </dl>
+      </div>
+      <div class="seat-grid" id="seat-grid"></div>
+      <ul class="legend">
+        <li><span class="swatch free"></span>Free</li>
+        <li><span class="swatch booked"></span>Booked</li>
+        <li><span class="swatch double"></span>Double-booked</li>
+      </ul>
     </section>
 
     <section class="panel telemetry">
