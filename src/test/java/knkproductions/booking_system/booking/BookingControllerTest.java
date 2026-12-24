@@ -20,7 +20,7 @@ import knkproductions.booking_system.TestcontainersConfiguration;
 import knkproductions.booking_system.event.EventRepository;
 import knkproductions.booking_system.event.EventService;
 
-@SpringBootTest(properties = "booking.no-lock.gap=200ms")
+@SpringBootTest(properties = "booking.gap=200ms")
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
 class BookingControllerTest {

@@ -25,7 +25,7 @@ import knkproductions.booking_system.TestcontainersConfiguration;
 import knkproductions.booking_system.booking.StrategyType;
 import knkproductions.booking_system.event.EventService;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = "booking.no-lock.gap=20ms")
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = "booking.gap=20ms")
 @Import(TestcontainersConfiguration.class)
 class SimulationTest {
 
@@ -58,6 +58,28 @@ class SimulationTest {
         assertThat(status.booked()).isGreaterThan(10);
         assertThat(status.booked() + status.rejected()).isEqualTo(300);
         assertThat(events.getSummary(eventId).sold()).isEqualTo(status.booked());
+    }
+
+    @Test
+    void stressTestWithOptimisticLockingNeverOversells() throws InterruptedException {
+        Long eventId = events.listEvents().getFirst().id();
+        events.reset(eventId, 10);
+
+        simulations.start(new SimulationRequest(eventId, 300, 1, StrategyType.OPTIMISTIC, 0));
+        long deadline = System.nanoTime() + Duration.ofSeconds(60).toNanos();
+        while (simulations.status().running() && System.nanoTime() < deadline) {
+            Thread.sleep(50);
+        }
+
+        SimulationStatus status = simulations.status();
+        assertThat(status.running()).isFalse();
+        assertThat(status.failed()).isZero();
+        assertThat(status.retries()).isPositive();
+        assertThat(status.booked()).isBetween(1L, 10L);
+        assertThat(status.booked() + status.rejected() + status.gaveUp()).isEqualTo(300);
+        assertThat(events.getSummary(eventId).sold()).isEqualTo(status.booked());
+        assertThat(events.getSummary(eventId).available()).isEqualTo(10 - (int) status.booked());
+        assertThat(events.getSeats(eventId)).allSatisfy(seat -> assertThat(seat.bookings()).isLessThanOrEqualTo(1));
     }
 
     @Test

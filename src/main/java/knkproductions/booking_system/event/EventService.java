@@ -51,6 +51,7 @@ public class EventService {
     @Transactional
     public EventSummary reset(Long eventId, int capacity) {
         Event event = find(eventId);
+        events.bumpVersion(eventId);
         bookings.deleteByEventId(eventId);
         event.reset(capacity);
         return toSummary(event);

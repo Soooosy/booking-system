@@ -50,6 +50,7 @@
         <label for="strategy">Locking strategy</label>
         <select id="strategy">
           <option value="NONE">No locking</option>
+          <option value="OPTIMISTIC">Optimistic locking</option>
         </select>
         <button type="submit">Run simulation</button>
         <p class="message" id="simulation-message" hidden></p>
@@ -83,6 +84,8 @@
         <div class="stat"><span class="label">In flight</span><span class="value" id="stat-in-flight">—</span></div>
         <div class="stat"><span class="label">Booked</span><span class="value" id="stat-booked">—</span></div>
         <div class="stat"><span class="label">Sold out</span><span class="value" id="stat-rejected">—</span></div>
+        <div class="stat"><span class="label">Retries</span><span class="value" id="stat-retries">—</span></div>
+        <div class="stat"><span class="label">Gave up</span><span class="value" id="stat-gave-up">—</span></div>
         <div class="stat"><span class="label">Failed</span><span class="value" id="stat-failed">—</span></div>
         <div class="stat"><span class="label">Oversold</span><span class="value" id="stat-oversold">—</span></div>
         <div class="stat"><span class="label">Kafka lag</span><span class="value" id="stat-lag">—</span></div>

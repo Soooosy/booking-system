@@ -21,7 +21,7 @@ public class NoLockStrategy implements LockingStrategy {
     private final Duration gap;
 
     public NoLockStrategy(EventRepository events, BookingRepository bookings,
-            @Value("${booking.no-lock.gap:10ms}") Duration gap) {
+            @Value("${booking.gap:10ms}") Duration gap) {
         this.events = events;
         this.bookings = bookings;
         this.gap = gap;
@@ -42,19 +42,10 @@ public class NoLockStrategy implements LockingStrategy {
                     "Sold out: " + event.getAvailable() + " seat(s) left");
         }
         int firstSeat = event.getCapacity() - event.getAvailable() + 1;
-        pause();
+        Pause.of(gap);
         event.take(qty);
         List<Integer> seats = IntStream.range(firstSeat, firstSeat + qty).boxed().toList();
         seats.forEach(seat -> bookings.save(new Booking(eventId, seat, BookingStatus.CONFIRMED, type())));
         return seats;
-    }
-
-    private void pause() {
-        try {
-            Thread.sleep(gap);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new IllegalStateException("Interrupted while booking", e);
-        }
     }
 }

@@ -104,7 +104,7 @@ async function onBuy(e) {
   try {
     const { seats } = await api('/api/bookings', {
       method: 'POST',
-      body: JSON.stringify({ eventId, qty, strategy: 'NONE' }),
+      body: JSON.stringify({ eventId, qty, strategy: document.getElementById('strategy').value }),
     });
     message.textContent = `Booked seat ${seats.join(', ')}`;
     message.classList.remove('error');
@@ -129,6 +129,8 @@ function renderMetrics(status) {
     booked: status.booked,
     rejected: status.rejected,
     failed: status.failed,
+    retries: status.retries,
+    'gave-up': status.gaveUp,
   };
   Object.entries(values).forEach(([name, value]) => {
     document.getElementById(`stat-${name}`).textContent = status.users ? value : '—';

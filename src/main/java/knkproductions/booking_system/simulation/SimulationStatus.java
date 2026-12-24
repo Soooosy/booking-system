@@ -7,12 +7,14 @@ public record SimulationStatus(
         long booked,
         long rejected,
         long failed,
+        long gaveUp,
+        long retries,
         int inFlight,
         long requestsPerSecond,
         long avgLatencyMs,
         long p95LatencyMs) {
 
     static SimulationStatus idle() {
-        return new SimulationStatus(false, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        return new SimulationStatus(false, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     }
 }

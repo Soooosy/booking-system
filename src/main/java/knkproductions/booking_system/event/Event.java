@@ -24,6 +24,9 @@ public class Event {
     @Column(nullable = false)
     private int available;
 
+    @Column(nullable = false, insertable = false, updatable = false)
+    private long version;
+
     protected Event() {
     }
 
@@ -52,6 +55,10 @@ public class Event {
 
     public int getCapacity() {
         return capacity;
+    }
+
+    public long getVersion() {
+        return version;
     }
 
     public int getAvailable() {

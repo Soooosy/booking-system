@@ -21,6 +21,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 import knkproductions.booking_system.booking.BookingRequest;
 import knkproductions.booking_system.booking.BookingService;
+import knkproductions.booking_system.booking.RetryCounter;
 import knkproductions.booking_system.event.EventService;
 
 @Service
@@ -31,14 +32,16 @@ public class SimulationService {
 
     private final EventService eventService;
     private final BookingService bookingService;
+    private final RetryCounter retries;
     private final JsonMapper json;
     private final Environment environment;
     private final AtomicReference<RunMetrics> current = new AtomicReference<>();
 
-    public SimulationService(EventService eventService, BookingService bookingService, JsonMapper json,
-            Environment environment) {
+    public SimulationService(EventService eventService, BookingService bookingService,
+            RetryCounter retries, JsonMapper json, Environment environment) {
         this.eventService = eventService;
         this.bookingService = bookingService;
+        this.retries = retries;
         this.json = json;
         this.environment = environment;
     }
@@ -49,7 +52,7 @@ public class SimulationService {
                     "Strategy " + request.strategy() + " is not implemented yet");
         }
         RunMetrics previous = current.get();
-        RunMetrics next = new RunMetrics(request.users());
+        RunMetrics next = new RunMetrics(request.users(), retries::total);
         if ((previous != null && previous.isRunning()) || !current.compareAndSet(previous, next)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "A simulation is already running");
         }
