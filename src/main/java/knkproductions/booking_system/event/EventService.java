@@ -5,6 +5,8 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -17,6 +19,8 @@ import knkproductions.booking_system.booking.SeatCount;
 
 @Service
 public class EventService {
+
+    private static final Logger log = LoggerFactory.getLogger(EventService.class);
 
     private final EventRepository events;
     private final BookingRepository bookings;
@@ -59,6 +63,7 @@ public class EventService {
         bookings.deleteByEventId(eventId);
         event.reset(capacity);
         publisher.publishEvent(new EventReset(eventId));
+        log.info("Event {} reset to {} seats", eventId, capacity);
         return toSummary(event);
     }
 

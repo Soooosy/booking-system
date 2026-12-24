@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.IntStream;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
@@ -17,6 +19,8 @@ import knkproductions.booking_system.event.EventRepository;
 
 @Component
 public class OptimisticLockStrategy implements LockingStrategy {
+
+    private static final Logger log = LoggerFactory.getLogger(OptimisticLockStrategy.class);
 
     private static final long BASE_BACKOFF_MS = 5;
     private static final long MAX_BACKOFF_MS = 100;
@@ -54,9 +58,11 @@ public class OptimisticLockStrategy implements LockingStrategy {
             }
             if (attempt < maxAttempts) {
                 retries.increment();
+                log.debug("Version conflict on event {}, retrying after attempt {}", eventId, attempt);
                 backOff(attempt);
             }
         }
+        log.warn("Gave up booking {} seat(s) of event {} after {} attempts", qty, eventId, maxAttempts);
         throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
                 "Too many people are booking at once, please try again");
     }

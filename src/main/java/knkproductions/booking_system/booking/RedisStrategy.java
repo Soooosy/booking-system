@@ -3,6 +3,8 @@ package knkproductions.booking_system.booking;
 import java.time.Duration;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -12,6 +14,8 @@ import knkproductions.booking_system.event.EventRepository;
 
 @Component
 public class RedisStrategy implements LockingStrategy {
+
+    private static final Logger log = LoggerFactory.getLogger(RedisStrategy.class);
 
     private final RedisSeatStock stock;
     private final EventRepository events;
@@ -39,6 +43,7 @@ public class RedisStrategy implements LockingStrategy {
         try {
             transaction.executeWithoutResult(status -> save(eventId, claim.seats()));
         } catch (RuntimeException e) {
+            log.warn("Saving seats {} of event {} failed, releasing them in Redis", claim.seats(), eventId, e);
             stock.release(eventId, claim);
             throw e;
         }

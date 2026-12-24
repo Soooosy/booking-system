@@ -6,6 +6,8 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.data.redis.core.script.RedisScript;
@@ -20,6 +22,8 @@ import knkproductions.booking_system.event.EventReset;
 
 @Component
 public class RedisSeatStock {
+
+    private static final Logger log = LoggerFactory.getLogger(RedisSeatStock.class);
 
     private static final long NOT_LOADED = -1;
     private static final long NOT_ENOUGH = -2;
@@ -114,7 +118,9 @@ public class RedisSeatStock {
                 .limit(Math.max(0, event.getAvailable()))
                 .mapToObj(String::valueOf)
                 .toArray();
-        redis.execute(LOAD, keys(eventId), free);
+        if (redis.execute(LOAD, keys(eventId), free) == 1) {
+            log.info("Loaded {} free seat(s) of event {} into Redis", free.length, eventId);
+        }
     }
 
     void forget(Long eventId) {

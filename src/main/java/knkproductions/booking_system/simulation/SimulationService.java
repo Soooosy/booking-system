@@ -12,6 +12,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.event.Level;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -64,6 +65,11 @@ public class SimulationService {
             throw e;
         }
         next.begin();
+        log.atInfo()
+                .addKeyValue("strategy", request.strategy())
+                .addKeyValue("users", request.users())
+                .log("Simulation started: strategy={} users={} qty={} spreadSeconds={}",
+                        request.strategy(), request.users(), request.qty(), request.spreadSeconds());
         Thread.ofVirtual().name("simulation").start(() -> run(request, next));
         return next.snapshot();
     }
@@ -93,7 +99,19 @@ public class SimulationService {
             log.error("Simulation failed", e);
         } finally {
             metrics.finish();
+            logSummary(request, metrics.snapshot());
         }
+    }
+
+    private void logSummary(SimulationRequest request, SimulationStatus status) {
+        long oversold = eventService.getSummary(request.eventId()).oversold();
+        log.atLevel(oversold > 0 || status.failed() > 0 ? Level.WARN : Level.INFO)
+                .addKeyValue("strategy", request.strategy())
+                .addKeyValue("oversold", oversold)
+                .log("Simulation finished: strategy={} booked={} rejected={} gaveUp={} failed={} retries={} "
+                        + "oversold={} requestsPerSecond={} p95Ms={}",
+                        request.strategy(), status.booked(), status.rejected(), status.gaveUp(), status.failed(),
+                        status.retries(), oversold, status.requestsPerSecond(), status.p95LatencyMs());
     }
 
     private HttpRequest bookingCall(SimulationRequest request) {
