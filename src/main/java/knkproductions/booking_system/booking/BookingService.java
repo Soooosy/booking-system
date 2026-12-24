@@ -14,9 +14,18 @@ public class BookingService {
 
     private final Map<StrategyType, LockingStrategy> strategies;
 
-    public BookingService(List<LockingStrategy> strategies) {
+    private final RedisSeatStock stock;
+
+    public BookingService(List<LockingStrategy> strategies, RedisSeatStock stock) {
+        this.stock = stock;
         this.strategies = strategies.stream()
                 .collect(Collectors.toMap(LockingStrategy::type, Function.identity()));
+    }
+
+    public void prepare(Long eventId, StrategyType type) {
+        if (type == StrategyType.REDIS) {
+            stock.load(eventId);
+        }
     }
 
     public boolean supports(StrategyType type) {
@@ -29,6 +38,10 @@ public class BookingService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Strategy " + request.strategy() + " is not implemented yet");
         }
-        return new BookingResponse(strategy.book(request.eventId(), request.qty()));
+        List<Integer> seats = strategy.book(request.eventId(), request.qty());
+        if (strategy.type() != StrategyType.REDIS) {
+            stock.forget(request.eventId());
+        }
+        return new BookingResponse(seats);
     }
 }

@@ -81,7 +81,21 @@ class BookingControllerTest {
     @Test
     void rejectsInvalidQuantityAndMissingStrategies() {
         assertThat(buy(0, "NONE")).hasStatus(HttpStatus.BAD_REQUEST);
-        assertThat(buy(1, "REDIS")).hasStatus(HttpStatus.BAD_REQUEST);
+        assertThat(buy(1, "UNKNOWN")).hasStatus(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    void redisSkipsSeatsAlreadyTakenByAnotherStrategy() {
+        assertThat(buy(1, "REDIS")).bodyJson().isLenientlyEqualTo("""
+                {"seats": [1]}
+                """);
+        assertThat(buy(1, "PESSIMISTIC")).bodyJson().isLenientlyEqualTo("""
+                {"seats": [2]}
+                """);
+        assertThat(buy(1, "REDIS")).bodyJson().isLenientlyEqualTo("""
+                {"seats": [3]}
+                """);
+        assertThat(buy(1, "REDIS")).hasStatus(HttpStatus.CONFLICT);
     }
 
     @Test

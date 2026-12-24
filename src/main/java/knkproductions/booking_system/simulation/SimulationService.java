@@ -58,6 +58,7 @@ public class SimulationService {
         }
         try {
             eventService.reset(request.eventId(), eventService.getSummary(request.eventId()).capacity());
+            bookingService.prepare(request.eventId(), request.strategy());
         } catch (RuntimeException e) {
             next.finish();
             throw e;

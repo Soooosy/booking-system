@@ -104,6 +104,25 @@ class SimulationTest {
     }
 
     @Test
+    void stressTestWithRedisSellsEverySeatOnce() throws InterruptedException {
+        Long eventId = events.listEvents().getFirst().id();
+        events.reset(eventId, 10);
+
+        simulations.start(new SimulationRequest(eventId, 300, 1, StrategyType.REDIS, 0));
+        long deadline = System.nanoTime() + Duration.ofSeconds(60).toNanos();
+        while (simulations.status().running() && System.nanoTime() < deadline) {
+            Thread.sleep(50);
+        }
+
+        SimulationStatus status = simulations.status();
+        assertThat(status.failed()).isZero();
+        assertThat(status.booked()).isEqualTo(10);
+        assertThat(status.rejected()).isEqualTo(290);
+        assertThat(events.getSummary(eventId).available()).isZero();
+        assertThat(events.getSeats(eventId)).allSatisfy(seat -> assertThat(seat.bookings()).isEqualTo(1));
+    }
+
+    @Test
     void streamSendsMetricsAndBoard() throws IOException, InterruptedException {
         Long eventId = events.listEvents().getFirst().id();
         URI uri = URI.create("http://localhost:" + port + "/api/stream?eventId=" + eventId);
