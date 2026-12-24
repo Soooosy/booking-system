@@ -72,7 +72,7 @@ class BookingControllerTest {
                 .hasStatus(HttpStatus.CONFLICT)
                 .bodyJson()
                 .isLenientlyEqualTo("""
-                        {"detail": "Sold out: 3 seat(s) left"}
+                        {"detail": "Not enough seats: 3 left"}
                         """);
 
         assertThat(eventService.getSummary(eventId).sold()).isZero();

@@ -39,7 +39,7 @@ public class NoLockStrategy implements LockingStrategy {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Event " + eventId + " not found"));
         if (event.getAvailable() < qty) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "Sold out: " + event.getAvailable() + " seat(s) left");
+                    event.getAvailable() == 0 ? "Sold out" : "Not enough seats: " + event.getAvailable() + " left");
         }
         int firstSeat = event.getCapacity() - event.getAvailable() + 1;
         Pause.of(gap);
